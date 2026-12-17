@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "vercel-build": "drizzle-kit migrate && node --experimental-strip-types scripts/setup-venue.ts && next build",
+    "vercel-build": "node --experimental-strip-types scripts/deploy-db.ts && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
