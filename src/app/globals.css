@@ -1,0 +1,32 @@
+/* Brand tokens from the prototype: near-black, light cream, one warm accent. */
+:root {
+  color-scheme: dark;
+  --bg: #0b0a09; --s1: #161412; --s2: #221f1b; --line: #312c27;
+  --ink: #f3ebdd; --mut: #a39a8c; --acc: #ff5b3a; --on-acc: #140a06; --ok: #8bd99b;
+  --radius: 20px;
+}
+@media (prefers-color-scheme: light) {
+  :root { color-scheme: light; --bg: #f3ebdd; --s1: #fffdf8; --s2: #e8ddca; --line: #d6c9b2; --ink: #151311; --mut: #6e665a; }
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { background: var(--bg); color: var(--ink); }
+body { font: 16px/1.45 Archivo, system-ui, sans-serif; min-height: 100dvh; }
+main { max-width: 480px; margin: 0 auto; padding: 24px 20px 48px; display: grid; gap: 16px; }
+h1 { font-weight: 800; font-stretch: 88%; font-size: 34px; line-height: 1.05; }
+h2 { font-weight: 800; font-size: 21px; }
+.mut { color: var(--mut); } .sm { font-size: 14px; } .acc { color: var(--acc); }
+.card { background: var(--s1); border-radius: var(--radius); padding: 16px; }
+.hero { border-radius: 24px; padding: 22px 18px; background: var(--acc); color: var(--on-acc); }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; border: 0; border-radius: 999px;
+  background: var(--acc); color: var(--on-acc); font-family: inherit; font-weight: 800; font-size: 17px; cursor: pointer; text-decoration: none; }
+.btn.gh { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+.btn:disabled { opacity: .45; cursor: default; }
+.in { width: 100%; min-height: 54px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--s1); color: var(--ink); padding: 0 16px; font: inherit; font-size: 16px; }
+.in:focus, .btn:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.bar { height: 10px; border-radius: 9px; background: var(--s2); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--acc); }
+.row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.err { color: #ff7a8a; font-weight: 600; font-size: 14px; }
+.tag { display: inline-block; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; background: var(--s2); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

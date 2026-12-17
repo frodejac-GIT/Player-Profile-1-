@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: flyby
+      POSTGRES_PASSWORD: flyby
+      POSTGRES_DB: flyby
+    ports:
+      - "5432:5432"
+    volumes:
+      - flyby-db:/var/lib/postgresql/data
+volumes:
+  flyby-db:
