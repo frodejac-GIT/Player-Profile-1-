@@ -50,8 +50,18 @@ switches in `src/lib/features.ts` and returns 404 while off (`src/proxy.ts`):
 | `FEATURE_PAYMENTS` | off | Food orders, table tab, bill split, Vipps |
 | `FEATURE_REPLAYS` | off | Video replays |
 
-To go live you need: a Postgres database, the app hosted (e.g. Vercel + Neon), `EMAIL_PROVIDER=resend` with a
-`RESEND_API_KEY`, and the FlyBY machine sending results (`docs/machine-api.md`).
+## Go live (Vercel + Neon + Resend)
+
+1. Put this folder in a private GitHub repository.
+2. **Neon** (neon.tech): create a project in an EU region and copy the *pooled* connection string.
+3. **Resend** (resend.com): create an API key. To send from your own address, verify your domain there.
+4. **Vercel** (vercel.com): "Add New → Project", import the repository, region Frankfurt/Stockholm, and add these
+   Environment Variables: `DATABASE_URL` (Neon), `SESSION_SECRET` (48+ random characters), `MACHINE_SIGNING_SECRET`
+   (20+ random characters), `ADMIN_TOKEN` (20+ random characters), `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`,
+   `EMAIL_FROM`, and after the first deploy `APP_URL` (the site address), then redeploy.
+5. Every deploy runs the database migrations and creates Oche Oslo / lane 3 the first time (`vercel-build`).
+   Open `/admin?token=<ADMIN_TOKEN>` to see the machine ID and the TV screen link.
+6. Give the machine team the machine ID, `MACHINE_SIGNING_SECRET`, the site address and `docs/machine-api.md`.
 
 ## Run it locally
 

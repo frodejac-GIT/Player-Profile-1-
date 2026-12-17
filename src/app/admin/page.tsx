@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { timingSafeEqual } from "node:crypto";
 import { env } from "@/lib/env";
 import { pilotFunnel } from "@/server/stats";
+import { db, schema } from "@/db/client";
+import { eq } from "drizzle-orm";
 import { features } from "@/lib/features";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +23,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   if (!allowed(sp.token)) notFound();
   const days = Math.min(365, Math.max(1, Number(sp.days) || 30));
   const f = await pilotFunnel(days);
+  const lanes = await db().select({ id: schema.machines.id, lane: schema.machines.lane, venue: schema.venues.name, venueId: schema.venues.id })
+    .from(schema.machines).innerJoin(schema.venues, eq(schema.venues.id, schema.machines.venueId)).orderBy(schema.machines.lane);
   const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
   const funnel: [string, number][] = [
     ["Players who joined by QR", f.joins.players],
@@ -57,6 +61,16 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <div className="sm mut" style={{ display: "flex", justifyContent: "space-between", marginTop: 6 }}><span>00</span><span>12</span><span>23</span></div>
       </div>
       <p className="sm mut">Raw events are in the <code>events</code> table for deeper analysis (export to a spreadsheet or BI tool).</p>
+      <div className="card">
+        <h2 style={{ marginBottom: 6 }}>Machines</h2>
+        <p className="sm mut">Give the machine ID and the signing secret to the FlyBY machine team. The TV screen link goes on the venue screen.</p>
+        {lanes.map((m) => (
+          <div key={m.id} className="row" style={{ flexWrap: "wrap" }}>
+            <span><b>{m.venue} · lane {m.lane}</b></span>
+            <span className="sm"><code>{m.id}</code> · <a className="acc" href={`/venue/${m.venueId}/screen`}>TV screen</a></span>
+          </div>
+        ))}
+      </div>
     </main>
   );
 }

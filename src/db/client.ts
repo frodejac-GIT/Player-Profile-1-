@@ -9,7 +9,9 @@ export function db() {
   if (!_db) {
     const url = process.env.DATABASE_URL;
     if (!url) throw new Error("DATABASE_URL is not set");
-    _db = drizzle(postgres(url, { max: 10 }), { schema });
+    // Serverless (Vercel): one connection per instance and no prepared statements, so it works with Neon's pooled URL.
+    const serverless = Boolean(process.env.VERCEL);
+    _db = drizzle(postgres(url, serverless ? { max: 1, prepare: false } : { max: 10 }), { schema });
   }
   return _db;
 }
