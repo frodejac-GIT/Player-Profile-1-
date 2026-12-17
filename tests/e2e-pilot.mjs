@@ -1,4 +1,4 @@
-// End-to-end check of the pilot loop (v1, replays off): scan → play → result → share → save profile → stats →
+// End-to-end check of the lean pilot loop (v1: replays, invites, payments and SMS login off): scan → play → result → share → save profile by email → edit name →
 // leaderboard → venue screen → pilot dashboard, and that every step is recorded as an event.
 // Usage: app running (`next start > /tmp/next.log`), fresh migrated + seeded DB, ADMIN_TOKEN set:
 //   MACHINE_ID=<from db:seed> node --env-file=.env.local tests/e2e-pilot.mjs
@@ -40,7 +40,7 @@ r = await call('/game/' + sessionId, { j: kari }); let h = strip(r.data);
 ok(h.includes('You won! 🏆') && h.includes('64.3') && h.includes('132'), 'winner sees "You won!" with average and checkout');
 ok(h.includes('+120 points'), 'shows points earned');
 ok(!h.includes('replay'), 'no replay shown in v1 (feature off)');
-ok(h.includes('Save your stats'), 'guest is asked to save her stats');
+ok(h.includes('Save your stats') && h.includes('Add your email'), 'guest is asked to save her stats with her email');
 r = await call('/game/' + sessionId, { j: ola }); h = strip(r.data);
 ok(h.includes('You finished 2nd'), 'second player sees 2nd');
 const [{ n: clips }] = await sql`select count(*)::int n from replays where session_id = ${sessionId}`;
@@ -55,26 +55,47 @@ r = await call(`/r/${sessionId}/${kariRow.player_code}/opengraph-image`); ok(r.s
 r = await call('/api/events', { method: 'POST', body: { name: 'result_shared', sessionId }, j: kari }); ok(r.status === 200, 'share is recorded');
 r = await call('/api/events', { method: 'POST', body: { name: 'profile_saved' }, j: kari }); ok(r.status === 422, "browser can't fake other events");
 
-console.log('Save profile with consent');
-await call('/api/auth/otp/request', { method: 'POST', body: { destination: '+4798765432' }, j: kari });
+console.log('Switched-off features');
+for (const [path, method] of [['/i/abc', 'GET'], ['/api/invites', 'POST'], ['/pay/abc', 'GET'], ['/api/orders', 'POST'], ['/api/tabs/abc/split', 'POST']]) {
+  r = await call(path, { method, body: method === 'POST' ? {} : undefined, j: kari }); ok(r.status === 404, `${method} ${path} is off (404)`);
+}
+
+console.log('Guest profile + edit name (Ola stays a guest)');
+r = await call('/me', { j: ola }); h = strip(r.data);
+ok(h.includes('Save your stats') && h.includes('Edit') && !h.includes('Log out'), 'guest profile: save prompt, edit name, no log out (would lose the profile)');
+r = await call('/api/me/name', { method: 'POST', body: { displayName: '  Big   Ola ' }, j: ola }); ok(r.status === 200 && r.data.displayName === 'Big Ola', 'player renames himself (cleaned up)');
+r = await call('/api/me/name', { method: 'POST', body: { displayName: '   ' }, j: ola }); ok(r.status === 422, 'empty name rejected');
+r = await call('/api/me/name', { method: 'POST', body: { displayName: 'Hacker' } }); ok(r.status === 401, 'rename needs a profile');
+r = await call('/me', { j: ola }); ok(strip(r.data).includes('Big Ola'), 'new name shows on the profile');
+
+console.log('Save profile by email with consent');
+r = await call('/login'); ok(r.status === 200 && strip(r.data).includes('Your email'), 'login page asks for email');
+r = await call('/api/auth/otp/request', { method: 'POST', body: { destination: '98765432' }, j: kari }); ok(r.status === 422 && r.data.error === 'use_email', 'phone numbers are refused until SMS login is on');
+await call('/api/auth/otp/request', { method: 'POST', body: { destination: 'Kari@Example.com' }, j: kari });
 await new Promise((s) => setTimeout(s, 300));
-const code = [...readFileSync(LOG, 'utf8').matchAll(/\+4798765432: Your FlyBY code is (\d{6})/g)].pop()[1];
-r = await call('/api/auth/otp/verify', { method: 'POST', body: { destination: '98765432', code, marketingOptIn: true }, j: kari });
+const code = [...readFileSync(LOG, 'utf8').matchAll(/kari@example\.com: Your FlyBY code\nYour FlyBY code is (\d{6})/g)].pop()[1];
+r = await call('/api/auth/otp/verify', { method: 'POST', body: { destination: 'kari@example.com', code, marketingOptIn: true }, j: kari });
 ok(r.status === 200 && r.data.playerId === j1.data.playerId, 'Kari saves her profile (same player, stats kept)');
 const [kp] = await sql`select is_guest, marketing_opt_in from players where id = ${j1.data.playerId}`;
 ok(kp.is_guest === false && kp.marketing_opt_in === true, 'stored as verified with marketing consent');
+const laptop = { c: '' };
+await call('/api/auth/otp/request', { method: 'POST', body: { destination: 'kari@example.com' }, j: laptop });
+await new Promise((s) => setTimeout(s, 300));
+const code2 = [...readFileSync(LOG, 'utf8').matchAll(/kari@example\.com: Your FlyBY code\nYour FlyBY code is (\d{6})/g)].pop()[1];
+r = await call('/api/auth/otp/verify', { method: 'POST', body: { destination: 'kari@example.com', code: code2 }, j: laptop });
+r = await call('/me', { j: laptop }); ok(strip(r.data).includes('64.3'), 'Kari logs in on another device and sees her stats');
 
 console.log('My stats');
 r = await call('/me', { j: kari }); h = strip(r.data);
 ok(h.includes('64.3') && h.includes('100%') && h.includes('Game history') && h.includes('Oche Oslo'), 'My stats shows average, win rate and history');
-ok(!h.includes('Guest player'), 'no longer shown as guest');
+ok(!h.includes('Guest player') && h.includes('Log out'), 'no longer shown as guest; can log out');
 r = await call('/me'); ok(r.status === 307 || r.status === 308, 'My stats requires a profile (redirects visitors)');
 
 console.log('Leaderboard + venue screen');
 const [{ venue_id: venueId }] = await sql`select venue_id from machines where id = ${MACHINE}`;
 r = await call(`/leaderboard/${venueId}`, { j: kari }); h = strip(r.data);
 ok(h.includes('You’re #1') && h.includes('120'), 'weekly venue leaderboard: Kari is #1 with 120 points');
-r = await call(`/leaderboard/${venueId}?period=monthly`); ok(strip(r.data).includes('Kari'), 'monthly view works for visitors');
+r = await call(`/leaderboard/${venueId}?period=monthly`); h = strip(r.data); ok(h.includes('Kari') && h.includes('>Big<'), 'monthly view works for visitors and shows the new name');
 r = await call(`/venue/${venueId}/screen`); h = strip(r.data);
 ok(h.includes('OCHE OSLO · THIS WEEK') && h.includes('Kari') && h.includes('Get on the board'), 'venue TV screen shows the weekly board');
 

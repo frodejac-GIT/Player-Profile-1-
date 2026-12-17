@@ -5,6 +5,7 @@ import { currentPlayerId } from "@/lib/auth";
 import { avg, firstName } from "@/lib/format";
 import { track } from "@/server/analytics";
 import { venueLeaderboard } from "@/server/stats";
+import { features } from "@/lib/features";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Leaderboard" };
@@ -34,13 +35,13 @@ export default async function LeaderboardPage({ params, searchParams }: { params
       <div className="card">
         {lb.entries.length ? lb.entries.map((e) => (
           <div key={e.playerId} className="row" style={e.playerId === me ? { color: "var(--acc)" } : undefined}>
-            <span><b style={{ display: "inline-block", width: 32 }}>{e.rank}</b>{e.playerId === me ? "You" : firstName(e.name)}{e.isGuest ? <span className="sm mut"> · guest</span> : null}</span>
+            <span><b style={{ display: "inline-block", width: 32 }}>{e.rank}</b>{e.playerId === me ? "You" : firstName(e.name)}{e.isGuest && features.accounts ? <span className="sm mut"> · guest</span> : null}</span>
             <span><b>{e.score}</b> <span className="sm mut">pts · best {avg(e.bestAvg)}</span></span>
           </div>
         )) : <p className="mut sm">No games yet this period – be the first on the board!</p>}
       </div>
       <p className="sm mut">Points: 50 per game, +50 for a win, +20 per 180. {period === "weekly" ? "Resets every Monday." : period === "monthly" ? "Resets on the 1st." : ""}</p>
-      {me && <Link className="btn gh" href="/me">My stats</Link>}
+      {me && <Link className="btn gh" href="/me">My profile</Link>}
     </main>
   );
 }

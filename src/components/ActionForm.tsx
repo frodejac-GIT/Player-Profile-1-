@@ -3,6 +3,7 @@ import { useState } from "react";
 
 const MESSAGES: Record<string, string> = {
   name_required: "Add your name so the others know who’s coming.",
+  not_logged_in: "Scan the QR code on a FlyBY screen to get a profile first.",
   session_expired: "This game has ended. Scan the QR code on the screen again.",
   session_full: "This game is full.",
   full: "The list is full.",
@@ -11,6 +12,7 @@ const MESSAGES: Record<string, string> = {
   wrong_code: "That code isn’t right – try again.",
   code_expired: "The code has expired. Ask for a new one.",
   invalid_destination: "Check your email or phone number.",
+  use_email: "Use your email for now – login by text message is coming soon.",
   too_many_requests: "Too many tries – wait a moment.",
 };
 

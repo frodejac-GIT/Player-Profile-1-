@@ -3,6 +3,9 @@
 Each item maps to screens in the clickable prototype.
 
 ## Phase 1 – MVP pilot at one venue (Oche Oslo)
+Lean v1 (Dec 2026): only the player loop is switched on – join, result, profile (with name edit), email-code login,
+venue leaderboard and pilot dashboard. Invites, payments, SMS login and replays are built or started but switched off.
+
 - [x] QR session + join without app, guest profiles, seat assignment
 - [x] Machine results + replays + points (contract v0)
 - [x] Passwordless login, guest upgrade, Global Player ID
@@ -14,7 +17,8 @@ Each item maps to screens in the clickable prototype.
 - [ ] City / national / global leaderboards (add caching)
 - [x] Pilot analytics: events table + dashboard (funnel, consent, return rate, games by hour)
 
-- [ ] Real SMS + email provider, Redis rate limiting, Sentry, backups
+- [x] Real email provider (Resend) for login codes; players can edit their name
+- [ ] Real SMS provider (then `FEATURE_SMS_LOGIN=true`), Redis rate limiting, Sentry, backups
 - [ ] GDPR: DPIA, privacy policy, consent for replays and marketing, data export + delete
 - [ ] Usability test with 5–8 players, then pilot
 

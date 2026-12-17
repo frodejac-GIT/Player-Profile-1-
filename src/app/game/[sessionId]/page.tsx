@@ -49,10 +49,10 @@ export default async function GamePage({ params }: { params: Promise<{ sessionId
       ))}
       {r && <ShareButton url={shareUrl} title="My FlyBY result" text={`${r.rank === 1 ? "Won" : `Finished ${ordinal(r.rank)}`} at ${g.venue} with a ${avg(r.average)} average 🎯`} sessionId={sessionId} />}
 
-      {r?.isGuest && (
+      {r?.isGuest && features.accounts && (
         <Link className="card" href={`/login?next=/game/${sessionId}`} style={{ textDecoration: "none", color: "inherit", border: "1.5px solid var(--acc)" }}>
           <h2>Save your stats</h2>
-          <p className="sm mut" style={{ marginTop: 4 }}>Add your phone number and keep this game, your stats and your ranking – at every FlyBY. Takes 20 seconds.</p>
+          <p className="sm mut" style={{ marginTop: 4 }}>Add your {features.smsLogin ? "phone number" : "email"} and keep this game, your stats and your ranking – on any phone or computer, at every FlyBY. Takes 20 seconds.</p>
         </Link>
       )}
 
@@ -66,7 +66,7 @@ export default async function GamePage({ params }: { params: Promise<{ sessionId
         ))}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-        <Link className="btn gh" href="/me">My stats</Link>
+        <Link className="btn gh" href="/me">My profile</Link>
         <Link className="btn gh" href={`/leaderboard/${g.venueId}`}>Leaderboard</Link>
       </div>
     </main>

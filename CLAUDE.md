@@ -17,6 +17,8 @@
 - Never mark a payment paid from a user request in production – only from a verified provider webhook.
 
 ## Product rules (from the strategy and prototype)
+- **Lean v1:** only the player loop is on. Invites, payments, SMS login and replays sit behind switches in `src/lib/features.ts`;
+  add the paths of any new switchable feature to `featurePaths` so `src/proxy.ts` hides them while off. Login in v1 is by email code.
 - v1 has **no video replays**. Keep replay code behind `features.replays` (`src/lib/features.ts`, env `FEATURE_REPLAYS`) and never show replay text when it is off.
 - Joining a game must work from a phone browser with no app and no password.
 - Only the player who booked can order to, and split, the table tab. Everyone else orders on their own tab.

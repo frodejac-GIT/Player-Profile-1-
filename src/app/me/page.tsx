@@ -7,9 +7,11 @@ import { track } from "@/server/analytics";
 import { getPlayer } from "@/server/players";
 import { playerOverview } from "@/server/stats";
 import { LogoutButton, Sparkline } from "@/components/ui";
+import { features } from "@/lib/features";
+import EditName from "./EditName";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "My stats", robots: { index: false } };
+export const metadata: Metadata = { title: "My profile", robots: { index: false } };
 
 export default async function MePage() {
   const id = await currentPlayerId();
@@ -22,13 +24,13 @@ export default async function MePage() {
   return (
     <main>
       <div>
-        <p className="mut sm">{me.isGuest ? "Guest player" : me.playerCode}</p>
-        <h1>{me.displayName}</h1>
+        <p className="mut sm">{!features.accounts ? "Player" : me.isGuest ? "Guest player" : me.playerCode}</p>
+        <EditName name={me.displayName} />
       </div>
-      {me.isGuest && (
+      {me.isGuest && features.accounts && (
         <Link className="card" href="/login?next=/me" style={{ textDecoration: "none", color: "inherit", border: "1.5px solid var(--acc)" }}>
           <h2>Save your stats</h2>
-          <p className="sm mut" style={{ marginTop: 4 }}>You’re playing as a guest on this phone. Add your number to keep everything and get your Global Player ID.</p>
+          <p className="sm mut" style={{ marginTop: 4 }}>You’re playing as a guest on this phone. Add your {features.smsLogin ? "number" : "email"} to keep everything, see your stats from any phone or computer and get your Global Player ID.</p>
         </Link>
       )}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 10 }}>
@@ -47,7 +49,9 @@ export default async function MePage() {
         )) : <p className="sm mut">No games yet. Scan the QR code on a FlyBY screen to play.</p>}
       </div>
       {homeVenue && <Link className="btn gh" href={`/leaderboard/${homeVenue.venueId}`}>Leaderboard at {homeVenue.venue}</Link>}
-      <LogoutButton />
+      {/* A guest profile lives only on this phone (cookie), so logging out would lose it for good. */}
+      {!me.isGuest && <LogoutButton />}
+      {me.isGuest && !features.accounts && <p className="sm mut" style={{ textAlign: "center" }}>Your profile is saved on this phone. Scan in with the same phone next time to keep adding to your stats.</p>}
     </main>
   );
 }

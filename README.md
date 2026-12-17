@@ -35,6 +35,24 @@ mock providers. Clickable design prototype: <https://claude.ai/artifact/EbUtscdg
 Every step is recorded in the `events` table: `qr_join`, `game_finished`, `result_viewed`,
 `result_shared`, `profile_saved` (with marketing consent), `stats_viewed`, `leaderboard_viewed`.
 
+## Lean v1 (what's switched on)
+
+To get the pilot running fast, v1 is the player loop only: **scan → play → result → profile → leaderboard**.
+Players register on the web page with an **email code** (no app, no password) and see their stats from any
+phone or computer. They can **edit their name** on the profile. Everything else stays in the code behind
+switches in `src/lib/features.ts` and returns 404 while off (`src/proxy.ts`):
+
+| Switch | Default | Turns on |
+|---|---|---|
+| `FEATURE_ACCOUNTS` | on | Email-code login, "Save your stats", Global Player ID |
+| `FEATURE_SMS_LOGIN` | off | Login code by SMS (add an SMS adapter in `src/integrations/messaging.ts`) |
+| `FEATURE_INVITES` | off | Invites, RSVP, reservations |
+| `FEATURE_PAYMENTS` | off | Food orders, table tab, bill split, Vipps |
+| `FEATURE_REPLAYS` | off | Video replays |
+
+To go live you need: a Postgres database, the app hosted (e.g. Vercel + Neon), `EMAIL_PROVIDER=resend` with a
+`RESEND_API_KEY`, and the FlyBY machine sending results (`docs/machine-api.md`).
+
 ## Run it locally
 
 ```bash
@@ -55,8 +73,8 @@ Mock providers print SMS, emails and payment requests in the server console (inc
 npm run typecheck   # TypeScript strict
 npm test            # unit tests for all domain rules (Vitest)
 npm run build       # production build
-npm run test:e2e    # 40 end-to-end checks against a running app + fresh seeded DB (see tests/e2e.mjs)
-node --env-file=.env.local tests/e2e-pilot.mjs   # 32 checks of the pilot loop and data collection
+npm run test:e2e    # 40 end-to-end checks of every feature – start the app with FEATURE_INVITES, FEATURE_PAYMENTS and FEATURE_SMS_LOGIN set to true
+node --env-file=.env.local tests/e2e-pilot.mjs   # 45 checks of the lean v1 pilot loop (default switches)
 ```
 
 CI runs typecheck, tests and build on every push (`.github/workflows/ci.yml`).

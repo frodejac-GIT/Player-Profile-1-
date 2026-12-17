@@ -5,6 +5,7 @@ import { env } from "@/lib/env";
 import { HttpError } from "@/lib/http";
 import { createPlayer, getPlayer } from "./players";
 import { track } from "./analytics";
+import { cleanDisplayName } from "@/domain/displayName";
 
 const { gameSessions, sessionPlayers, machines, venues } = schema;
 
@@ -39,7 +40,7 @@ export async function joinSession(token: string, who: { playerId: string | null;
   let playerId = who.playerId;
   if (playerId && !(await getPlayer(playerId))) playerId = null;
   if (!playerId) {
-    const name = (who.guestName ?? "").trim().slice(0, 20);
+    const name = cleanDisplayName(who.guestName);
     if (!name) throw new HttpError(422, "name_required");
     playerId = (await createPlayer({ displayName: name, isGuest: true })).id;
   }

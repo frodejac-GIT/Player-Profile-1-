@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { currentPlayerId } from "@/lib/auth";
 import { getPlayer } from "@/server/players";
 import { sessionFromToken } from "@/server/sessions";
+import { features } from "@/lib/features";
 import JoinForm from "./JoinForm";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +19,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
     <main>
       <span className="tag">Lane {s.lane} · {s.venue}</span>
       <h1>{me ? `Welcome back, ${me.displayName.split(" ")[0]}!` : "You’re joining the game"}</h1>
-      <p className="mut">{me ? "Your games and stats are saved to your profile." : "Pick a name for the scoreboard. You can save your stats after the game."}</p>
+      <p className="mut">{me ? "Your games and stats are saved to your profile." : features.accounts ? "Pick a name for the scoreboard. You can save your stats after the game." : "Pick a name for the scoreboard. Your stats are saved on this phone."}</p>
       <p className="sm mut">{`${s.seated.length} of ${s.session.maxPlayers} players joined`}</p>
       <JoinForm token={token} known={Boolean(me)} />
     </main>

@@ -30,3 +30,5 @@ h2 { font-weight: 800; font-size: 21px; }
 .err { color: #ff7a8a; font-weight: 600; font-size: 14px; }
 .tag { display: inline-block; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; background: var(--s2); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.link { background: none; border: 0; padding: 0 4px; min-height: 44px; min-width: 44px; color: var(--acc); font: inherit; font-weight: 800; cursor: pointer; }
+.link:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; border-radius: 8px; }

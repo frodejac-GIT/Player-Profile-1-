@@ -6,6 +6,7 @@ import { pickChannel, chipInMessage, ordinal } from "./chipIn";
 import { inviteState, canJoin, goingCount, shouldChargeNow, type InviteRules, type Rsvp } from "./invite";
 import { rank, periodStart } from "./leaderboard";
 import { pointsFor } from "./points";
+import { cleanDisplayName } from "./displayName";
 import { createJoinToken, verifyJoinToken, signMachineEvent, verifyMachineEvent } from "./sessionToken";
 
 describe("Global Player ID", () => {
@@ -146,5 +147,17 @@ describe("QR join tokens and machine signatures", () => {
     expect(verifyMachineEvent(body + " ", sig, secret)).toBe(false);
     expect(verifyMachineEvent(body, sig, secret, Date.now() + 10 * 60_000)).toBe(false);
     expect(verifyMachineEvent(body, null, secret)).toBe(false);
+  });
+});
+
+describe("display names", () => {
+  it("trims, collapses spaces and caps at 20 characters", () => {
+    expect(cleanDisplayName("  Mia   Hansen ")).toBe("Mia Hansen");
+    expect(cleanDisplayName("A".repeat(30))).toBe("A".repeat(20));
+    expect(cleanDisplayName("Kari\u0007")).toBe("Kari");
+  });
+  it("rejects empty names", () => {
+    expect(cleanDisplayName("   ")).toBeNull();
+    expect(cleanDisplayName(undefined)).toBeNull();
   });
 });

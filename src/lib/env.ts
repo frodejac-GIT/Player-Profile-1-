@@ -7,7 +7,9 @@ const schema = z.object({
   MACHINE_SIGNING_SECRET: z.string().min(12),
   PAYMENTS_PROVIDER: z.enum(["mock", "vipps"]).default("mock"),
   SMS_PROVIDER: z.enum(["mock"]).default("mock"),
-  EMAIL_PROVIDER: z.enum(["mock"]).default("mock"),
+  EMAIL_PROVIDER: z.enum(["mock", "resend"]).default("mock"),
+  RESEND_API_KEY: z.string().optional(), // https://resend.com – free tier is enough for the pilot
+  EMAIL_FROM: z.string().default("FlyBY <onboarding@resend.dev>"), // use an address on your own verified domain in production
   STORAGE_PROVIDER: z.enum(["mock"]).default("mock"),
   ADMIN_TOKEN: z.string().min(16).optional(), // pilot dashboard at /admin?token=…
   VIPPS_BASE_URL: z.string().url().default("https://apitest.vipps.no"),
